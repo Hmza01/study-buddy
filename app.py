@@ -1,28 +1,30 @@
-import time
 import streamlit as st
 from pypdf import PdfReader
 from google import genai
 
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-MODEL = "gemini-4-hydrogen"
+MODELS = ["gemini-3.8-flash", "gemini-4-hydrogen"]
+
+@st.cache_data(show_spinner=False)
+def call_ai(prompt, model):
+    return client.models.generate_content(model=model, contents=prompt).text
 
 def ask(prompt):
     with st.spinner("Thinking... this can take up to a minute"):
-        for attempt in range(4):
+        for model in MODELS:
             try:
-                return client.models.generate_content(model=MODEL, contents=prompt).text
+                return call_ai(prompt, model)
             except Exception as e:
-                if "503" in str(e) or "429" in str(e):
-                    time.sleep(3 * 2 ** attempt)
-                else:
-                    raise
-    return "The AI is busy right now. Please try again in a minute."
+                if "429" in str(e) or "503" in str(e):
+                    continue
+                raise
+    return "The free AI limit has been reached. Please try again later."
 
 st.title("Study Buddy")
 pdf = st.file_uploader("Upload your notes (PDF)", type="pdf")
 
 if pdf:
-    notes = "".join(p.extract_text() or "" for p in PdfReader(pdf).pages)
+    notes = "".join(p.extract_text() or "" for p in PdfReader(pdf).pages)[:30000]
     mode = st.radio("What do you want?", ["Ask a question", "Summarize", "Make a quiz"])
     if mode == "Ask a question":
         q = st.text_input("Your question")
