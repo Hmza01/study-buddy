@@ -3,22 +3,29 @@ from pypdf import PdfReader
 from google import genai
 
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-MODELS = ["gemini-3.8-flash"]
+MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]
 
 @st.cache_data(show_spinner=False)
 def call_ai(prompt, model):
     return client.models.generate_content(model=model, contents=prompt).text
 
 def ask(prompt):
+    problems = []
     with st.spinner("Thinking... this can take up to a minute"):
         for model in MODELS:
             try:
                 return call_ai(prompt, model)
             except Exception as e:
-                if "429" in str(e) or "503" in str(e):
-                    continue
-                raise
-    return "The free AI limit has been reached. Please try again later."
+                msg = str(e)
+                if "429" in msg:
+                    problems.append("limit")
+                elif "503" in msg or "404" in msg:
+                    problems.append("busy")
+                else:
+                    raise
+    if all(p == "limit" for p in problems):
+        return "The free daily limit has been reached. Please try again later."
+    return "The AI service is busy right now. Please try again in a few minutes."
 
 st.title("Study Buddy")
 pdf = st.file_uploader("Upload your notes (PDF)", type="pdf")
