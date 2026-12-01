@@ -3,7 +3,7 @@ from pypdf import PdfReader
 from google import genai
 
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-MODELS = ["gemini-3.8-flash", "gemini-4-hydrogen"]
+MODELS = ["gemini-3.8-flash"]
 
 @st.cache_data(show_spinner=False)
 def call_ai(prompt, model):
