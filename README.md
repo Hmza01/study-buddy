@@ -5,7 +5,7 @@ An AI study assistant that turns your lecture notes into something you can actua
 Built for the **Build Your First AI App 2026** hackathon by Yasir Insights.
 
 **Live app:** https://study-buddy-mchgwfgyucutmyboypsbs6.streamlit.app
-**Demo video:** YOUR-VIDEO-LINK-HERE
+**Demo video:** https://vimeo.com/1251690780?share=copy&fl=sv&fe=ci
 
 ## The problem
 
